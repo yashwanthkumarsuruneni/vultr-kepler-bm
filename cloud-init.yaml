@@ -1,0 +1,23 @@
+#cloud-config
+package_update: true
+packages:
+  - build-essential
+  - curl
+  - git
+  - jq
+  - make
+  - powercap-utils
+  - docker.io
+  - docker-compose-v2
+
+runcmd:
+  - modprobe intel_rapl_common || true
+  - modprobe intel_rapl_msr || true
+  - systemctl enable --now docker
+  - |
+    GO_VERSION="1.24.2"
+    ARCH="$(dpkg --print-architecture)"
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o /tmp/go.tgz
+    rm -rf /usr/local/go && tar -C /usr/local -xzf /tmp/go.tgz && rm -f /tmp/go.tgz
+    echo 'export PATH=$PATH:/usr/local/go/bin' > /etc/profile.d/go.sh
+  - git clone --depth 1 https://github.com/sustainable-computing-io/kepler.git /root/kepler || true
